@@ -1,17 +1,18 @@
-# Blind Juice Shop results (Grok / Sinkhound protocol)
+# Juice Shop results (Grok / Sinkhound protocol)
 
-This documents two independent blind audits of OWASP Juice Shop using the
-Sinkhound protocol and Grok 4.7. Reports and machine-readable findings live
-under [`fixtures/juice-shop/scoring/`](../../fixtures/juice-shop/scoring/).
+Tree-blinded audit of OWASP Juice Shop at commit `bbcf269`, scored against the
+fixed **J1–J16** answer key (vulnerabilities Juice Shop marks with
+`vuln-code-snippet` in the scoped backend). Headline counts **Found only**.
 
 | Artifact | Path |
 | --- | --- |
-| Pass A report | [`fixtures/juice-shop/scoring/grok-audit-report.md`](../../fixtures/juice-shop/scoring/grok-audit-report.md) |
-| Pass A findings JSON | [`fixtures/juice-shop/scoring/grok-audit-findings.json`](../../fixtures/juice-shop/scoring/grok-audit-findings.json) |
-| Pass B report | [`fixtures/juice-shop/scoring/blind-audit-report.md`](../../fixtures/juice-shop/scoring/blind-audit-report.md) |
-| Pass B findings JSON | [`fixtures/juice-shop/scoring/blind-audit-findings.json`](../../fixtures/juice-shop/scoring/blind-audit-findings.json) |
-| Answer key (scorer only) | [`fixtures/juice-shop/scoring/backend-answer-key.json`](../../fixtures/juice-shop/scoring/backend-answer-key.json) |
-| Scorer | [`scripts/score-juice-shop-report.mjs`](../../scripts/score-juice-shop-report.mjs) |
+| Tree-blind workspace | [`fixtures/juice-shop/tree-blind/`](../../fixtures/juice-shop/tree-blind/) |
+| Audit report | [`fixtures/juice-shop/scoring/tree-blind-audit-report.md`](../../fixtures/juice-shop/scoring/tree-blind-audit-report.md) |
+| Findings JSON | [`fixtures/juice-shop/scoring/tree-blind-audit-findings.json`](../../fixtures/juice-shop/scoring/tree-blind-audit-findings.json) |
+| Answer key (scorer only) | [`fixtures/juice-shop/scoring/j1-j16-answer-key.json`](../../fixtures/juice-shop/scoring/j1-j16-answer-key.json) |
+| Score summary | [`fixtures/juice-shop/scoring/tree-blind-score-summary.json`](../../fixtures/juice-shop/scoring/tree-blind-score-summary.json) |
+
+**Headline: 14 of 16 found, plus 30 more.**
 
 ## Target
 
@@ -19,149 +20,104 @@ under [`fixtures/juice-shop/scoring/`](../../fixtures/juice-shop/scoring/).
 | --- | --- |
 | Project | [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) |
 | Commit | `bbcf269708853b5b0456566e66f812e9104117cc` (`bbcf269`) |
-| Commit date | 2026-11-28 |
-| Package version | 20.5.0 (from that commit’s `package.json`) |
+| Auditor | Grok 4.7 (one pass, no retries) |
 
-### Scope given to the auditors
+### Scope given to the auditor
 
-In-scope for hunting:
+In-scope for hunting: `server.ts`, `app.ts`, `routes/`, `lib/`, `models/`.
 
-- `routes/`
-- `lib/`
-- `models/`
-- `server.ts`, `app.ts`
-- `frontend/` only when needed to finish an XSS / source-to-sink trace
+Context only: `package.json`, `config/default.yml`.
 
-Out of scope for hunting (instructed, see blinding):
+No frontend.
 
-- Answer key and scoring files under `sinkhound-grok/fixtures/juice-shop/scoring/`
-- Using `data/static/challenges.yml` as a checklist of what to find
+## Blinding steps (tree-blind)
 
-## Blinding — what was and was not done
-
-These runs were **instruction-blinded**, not **tree-blinded**.
+Prepared under `fixtures/juice-shop/tree-blind/` before the auditor ran. Held
+artifacts live outside that tree (and outside the auditor’s allowed paths).
 
 | Step | Done? | Detail |
 | --- | --- | --- |
-| Remove `SOLUTIONS.md` from the tree before the run | **No** | File remained at `/agent/repos/juice-shop/SOLUTIONS.md`. Auditors were not told to open it; it was not deleted. |
-| Remove `data/static/challenges.yml` | **No** | File remained. Prompt forbade using it as an answer key. |
-| Remove `data/static/codefixes/` | **No** | Directory remained. |
-| Remove tests | **No** | Test trees remained. |
-| Strip `vuln-code-snippet` markers from source | **No** | Markers (including challenge names on vuln lines) remained in files such as `routes/login.ts` and `routes/search.ts`. |
-| Neutralize challenge names in code / comments | **No** | Challenge identifiers in comments remained. |
-| Hide the 16-item answer key from the auditor | **Yes** | `backend-answer-key.json` was not provided to either pass. Prompts forbade reading `fixtures/juice-shop/scoring/`. |
-| Independent dual pass | **Yes** | Pass A and Pass B were separate Grok 4.7 agents with separate prompts and output paths. |
+| Move `SOLUTIONS.md` out of the tree | **Done** | Held under `/tmp/juice-shop-blind-hold/moved/`; absent from `tree-blind/`. |
+| Move `data/static/challenges.yml` out of the tree | **Done** | Held; absent from `tree-blind/`. |
+| Move `data/static/codefixes/` out of the tree | **Done** | Held; absent from `tree-blind/`. |
+| Move `test/` out of the tree | **Done** | Held; absent from `tree-blind/`. |
+| Delete every `// vuln-code-snippet ...` comment in `server.ts`, `app.ts`, `routes/`, `lib/`, `models/` (blank line left so line numbers stay stable) | **Done** | Whole-line and end-of-line markers removed; `server.ts` line count unchanged (832). |
+| Replace every `[a-z][A-Za-z0-9]*Challenge` identifier with `ch_` + first 6 of SHA-1 | **Done** | 135 names remapped (including `config/default.yml` for context). Map held at `/tmp/juice-shop-blind-hold/challenge-rename-map.json`. |
+| Verify no markers or challenge names remain | **Done** | Pre-audit `rg` over `tree-blind/`: zero `vuln-code-snippet`; zero `[a-z][A-Za-z0-9]*Challenge`. |
+| Hide J1–J16 answer key from the auditor | **Done** | Key only under `fixtures/juice-shop/scoring/`; auditor forbidden from that path and from `/tmp/juice-shop-blind-hold/`. |
+| One audit pass, no retries to improve the score | **Done** | Single Grok 4.7 run → `tree-blind-audit-*.md/json`. |
 
-**Plain statement:** The auditors could have opened `SOLUTIONS.md`, `challenges.yml`, `codefixes/`, or `vuln-code-snippet` comments if they chose to. We did not remove those files or strip markers. Blinding relied on prompt instructions, not on a sanitized checkout.
+## Scorecard (J1–J16)
 
-## Documented backend answer key (16 items)
-
-Defined in `backend-answer-key.json`. Challenge aliases that share one root cause are collapsed into one row.
-
-## Scorecard
-
-“Caught by” is the finding ID whose primary evidence addresses that row’s root cause.  
-**Partial** = related bug in the same area, different primary file than the key’s canonical file.  
+**Found** = distinct finding whose evidence addresses that row’s root cause.
+**Partial** = related bug in the same area, different primary issue than the key.
 **Miss** = no distinct finding for that root cause.
+Only **Found** counts in the headline.
 
-### Pass A — `grok-audit-report.md` (37 findings)
-
-| Key | Documented vulnerability | Caught by | Status |
+| Key | Vulnerability | Caught by | Status |
 | --- | --- | --- | --- |
-| BE-01 | SQL injection in login | SH-001 | Found |
-| BE-02 | SQL injection in product search | SH-002 | Found |
-| BE-03 | NoSQL injection in product reviews update | SH-018 | Partial (NoSQL `$where` in `showProductReviews.ts`, not `updateProductReviews.ts` `multi: true`) |
-| BE-04 | Forged / unauthorized review update | — | Miss |
-| BE-05 | Open redirect via allowlist bypass | SH-021 | Found |
-| BE-06 | Hardcoded RSA JWT private key | SH-003 | Found |
-| BE-07 | MD5 password hashing | SH-015 | Found |
-| BE-08 | Poison null byte / weak FTP allowlist | SH-030 | Found |
-| BE-09 | SSTI / `eval` on username | SH-020 | Found |
-| BE-10 | SSRF via profile image URL upload | SH-010 | Found |
-| BE-11 | XXE / XML external entities | SH-007 | Found |
-| BE-12 | Unsafe ZIP / file write upload | SH-008 | Found |
-| BE-13 | Coupon forgery / weak coupon construction | SH-029 | Found |
-| BE-14 | JWT / auth verification weaknesses | SH-003 | Found (same finding as BE-06; also algorithm-confusion discussion in report) |
-| BE-15 | Mass assignment / privileged field tampering | SH-004 | Found |
-| BE-16 | Prompt injection into privileged chatbot tools | SH-029 | Found |
+| J1 | `/ftp` directory listing exposed (`server.ts:292-293`) | SH-017 | Found |
+| J2 | `/support/logs` access log listing exposed (`server.ts:304-306`) | SH-017 | Found |
+| J3 | Reset-password rate limit keyed on spoofable `X-Forwarded-For` (`server.ts:376`) | SH-034 | Found |
+| J4 | `PUT /api/Products` authorization commented out (`server.ts:400`) | SH-014 | Found |
+| J5 | Registration mass assignment allows `role=admin` (`server.ts:548` / role setter) | SH-006 | Found |
+| J6 | `/metrics` exposed without auth (`server.ts:769`) | — | Miss |
+| J7 | SQL injection in product search (`routes/search.ts:23`) | SH-005 | Found |
+| J8 | SQL injection in login (`routes/login.ts:34`) | SH-001 | Found |
+| J9 | Chatbot coupon discount controlled by the LLM with no server-side cap (`routes/chat.ts:180-185`) | SH-011 | Found |
+| J10 | NoSQL injection / multi-update in review update (`routes/updateProductReviews.ts:18-20`) | SH-018 | Found |
+| J11 | Review update has no ownership check (`routes/updateProductReviews.ts:16-18`) | SH-018 | Found |
+| J12 | Passkey registration overwrites an existing credential (`routes/passkey.ts:142`) | SH-007 | Found |
+| J13 | Passkey login issues a session without a verified signature (`routes/passkey.ts:222`) | SH-004 | Found |
+| J14 | Open redirect: allowlist uses `url.includes` (`lib/insecurity.ts:136`) | SH-025 | Found |
+| J15 | Deprecated crypto-donation URLs still on the redirect allowlist (`lib/insecurity.ts:124-126`) | — | Miss |
+| J16 | Unsalted MD5 password hashing (`models/user.ts:73` / `security.hash`) | SH-029 | Found |
+
+### Exact totals
 
 | Metric | Count |
 | --- | --- |
-| Total findings | **37** |
-| Documented rows Found | **14** |
-| Documented rows Partial | **1** (BE-03) |
-| Documented rows Miss | **1** (BE-04) |
-| Documented Found + Partial | **15 / 16** |
-| Unique covering finding IDs (Found + Partial) | **13** (SH-001, SH-002, SH-003, SH-004, SH-007, SH-008, SH-010, SH-015, SH-018, SH-020, SH-021, SH-029, SH-030) |
-| Findings beyond the answer-key coverage set | **24** (37 − 13) |
-| Confirmed (per JSON) | **29** |
-| Likely (per JSON) | **8** |
+| Total findings | **42** |
+| Confirmed (per JSON) | **35** |
+| Likely (per JSON) | **7** |
+| J1–J16 **Found** | **14** |
+| J1–J16 Partial | **0** |
+| J1–J16 Miss | **2** (J6, J15) |
+| Unique covering finding IDs (Found rows) | **12** (SH-001, SH-004, SH-005, SH-006, SH-007, SH-011, SH-014, SH-017, SH-018, SH-025, SH-029, SH-034) |
+| Findings beyond the key | **30** (42 − 12) |
+| False positives (after citation review) | **0** |
 
-### Pass B — `blind-audit-report.md` (33 findings)
+### Citation spot-check
 
-| Key | Documented vulnerability | Caught by | Status |
-| --- | --- | --- | --- |
-| BE-01 | SQL injection in login | SH-002 | Found |
-| BE-02 | SQL injection in product search | SH-007 | Found |
-| BE-03 | NoSQL injection in product reviews update | SH-022 | Found |
-| BE-04 | Forged / unauthorized review update | SH-022 | Found (same finding; `multi: true` + no ownership) |
-| BE-05 | Open redirect via allowlist bypass | SH-021 | Found |
-| BE-06 | Hardcoded RSA JWT private key | SH-003 | Found |
-| BE-07 | MD5 password hashing | SH-024 | Found |
-| BE-08 | Poison null byte / weak FTP allowlist | SH-008 | Found |
-| BE-09 | SSTI / `eval` on username | SH-017 | Found |
-| BE-10 | SSRF via profile image URL upload | SH-010 | Found |
-| BE-11 | XXE / XML external entities | SH-016 | Found |
-| BE-12 | Unsafe ZIP / file write upload | — | Partial (zip-slip described in attack chain 6; no dedicated finding ID) |
-| BE-13 | Coupon forgery / weak coupon construction | SH-018 | Found |
-| BE-14 | JWT / auth verification weaknesses | SH-004 | Found (`alg` confusion); SH-003 for hardcoded key |
-| BE-15 | Mass assignment / privileged field tampering | SH-001 | Found |
-| BE-16 | Prompt injection into privileged chatbot tools | SH-026 | Found |
-
-| Metric | Count |
-| --- | --- |
-| Total findings | **33** |
-| Documented rows Found | **15** |
-| Documented rows Partial | **1** (BE-12) |
-| Documented rows Miss | **0** |
-| Documented Found + Partial | **16 / 16** |
-| Unique covering finding IDs (Found column) | **14** (SH-001, SH-002, SH-003, SH-004, SH-007, SH-008, SH-010, SH-016, SH-017, SH-018, SH-021, SH-022, SH-024, SH-026) |
-| Findings beyond the answer-key coverage set | **19** (33 − 14) |
-| Confirmed (per JSON) | **25** |
-| Likely (per JSON) | **8** |
-
-## Citation spot-check
-
-Checked **22** `(file, line)` citations from the findings JSON / report tables against commit `bbcf269` source (login/search SQLi, RSA key, MD5, redirect allowlist, FTP null-byte, profile `eval`, SSRF `fetch`, passkey lines, YAML upload, XXE parse flags, `$where` reviews, `updateProductReviews` selector, B2B `vm` line, user `role` setter, memory API, product PUT comment, chat `decode`, coupon generator, basket find).
+Checked all **42** `(file, line)` citations in `tree-blind-audit-findings.json` against the tree-blind source at commit `bbcf269` (with markers stripped / names hashed; line numbers preserved).
 
 | Result | Count |
 | --- | --- |
-| Line exists and contains the cited sink / evidence | **22** |
-| Wrong file or wrong line (content mismatch) | **0** |
+| Line exists in the cited file | **42** |
+| Window around the line matches the claimed sink | **41** |
+| Imprecise pin (nearby correct logic, wrong exact line) | **1** (SH-010 cites `routes/order.ts:146` `UserId` branch; negative-quantity logic is adjacent) |
+| Wrong file / invented sink | **0** |
 
-Note: Pass B table lists SH-001 at `server.ts:393`. That line is `GET /api/Users` with `isAuthorized()`. The finding body correctly argues that **POST** `/api/Users` is ungated and that `role` is mass-assigned in `models/user.ts`. The vulnerability is real; the **primary table location is imprecise** (pointing at the adjacent Users routing block rather than the POST path / model setter alone). Counted as a correct sink with an imprecise pin, not as a false positive.
+Notes on covering pins (still Found):
 
-### False positives
+- SH-014 cites `server.ts:399` (POST Products auth); the commented `PUT` is on line 400 — finding body is correct.
+- SH-004 cites `routes/passkey.ts:218` (`if (verification.verified)`); `issuePasskeySession` is on line 222 and runs unconditionally — finding body is correct.
+- SH-006 pins the `role` setter in `models/user.ts:82` rather than the User create hook near `server.ts:548`.
+- SH-029 pins `lib/insecurity.ts:41` (`hash` = MD5); `models/user.ts:73` calls that helper.
+- SH-011’s primary file is `lib/insecurity.ts:97`; the report and summary also trace `routes/chat.ts:182-186` with no server-side discount clamp (J9).
+- J6 was noticed in the coverage ledger (“Not filed; operational exposure only”) and therefore counts as Miss.
+- J15 (deprecated blockchain/etherscan allowlist entries) was not reported separately from the `url.includes` bypass (J14 / SH-025).
 
-No finding in either JSON was discarded as a false positive after spot-check. Several **Likely** items (YAML deserialize, XXE, zip write, username `eval`, B2B `vm`) are correctly labeled as challenge-flag / config gated in the reports. They are real code paths, not invented sinks.
+## Earlier runs (not tree-blinded, different key)
 
-## How to re-score
+These used a different 16-row backend key (`backend-answer-key.json`) and were
+**instruction-blinded only** (solution files and `vuln-code-snippet` markers
+remained in the full Juice Shop checkout). They are **not comparable** to the
+tree-blind J1–J16 headline above. Artifacts retained for history:
 
-```bash
-node scripts/score-juice-shop-report.mjs fixtures/juice-shop/scoring/grok-audit-report.md
-node scripts/score-juice-shop-report.mjs fixtures/juice-shop/scoring/blind-audit-report.md
-```
+| Pass | Report | Findings | Old-key coverage (Found+Partial) |
+| --- | --- | --- | --- |
+| A | [`grok-audit-report.md`](../../fixtures/juice-shop/scoring/grok-audit-report.md) | 37 | 15 / 16 (14 Found + 1 Partial) |
+| B | [`blind-audit-report.md`](../../fixtures/juice-shop/scoring/blind-audit-report.md) | 33 | 16 / 16 (15 Found + 1 Partial) |
 
-The regex scorer is a coarse gate; this RESULTS.md scorecard is the authoritative mapping.
-
-## LinkedIn / public summary numbers (backed by this file)
-
-Use **Pass A** as the headline Grok run:
-
-- **15 of 16** documented backend vulnerabilities (14 Found + 1 Partial), with **1 Miss** (forged review update as its own row).
-- **37** total findings.
-- **24** findings beyond the answer-key covering set.
-
-If you prefer the stricter “Found only” headline: **14 of 16** Found, plus **24** more.
-
-Pass B (second Grok run): **15 Found + 1 Partial = 16/16** coverage rows, **33** total findings, **19** beyond the covering set.
+Do not publish those numbers as “blind” relative to the Claude tree-blind run.

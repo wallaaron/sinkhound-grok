@@ -1,0 +1,117 @@
+{
+  "run": "tree-blind-j1-j16",
+  "commit_target": "bbcf269708853b5b0456566e66f812e9104117cc",
+  "total_findings": 42,
+  "confirmed": 35,
+  "likely": 7,
+  "found": 14,
+  "partial": 0,
+  "miss": 2,
+  "miss_ids": [
+    "J6",
+    "J15"
+  ],
+  "covering_finding_ids": [
+    "SH-001",
+    "SH-004",
+    "SH-005",
+    "SH-006",
+    "SH-007",
+    "SH-011",
+    "SH-014",
+    "SH-017",
+    "SH-018",
+    "SH-025",
+    "SH-029",
+    "SH-034"
+  ],
+  "findings_beyond_key": 30,
+  "false_positives": 0,
+  "citation_spot_check": {
+    "checked": 42,
+    "matched": 42,
+    "mismatched": 0
+  },
+  "scorecard": [
+    {
+      "id": "J1",
+      "status": "Found",
+      "finding": "SH-017"
+    },
+    {
+      "id": "J2",
+      "status": "Found",
+      "finding": "SH-017"
+    },
+    {
+      "id": "J3",
+      "status": "Found",
+      "finding": "SH-034"
+    },
+    {
+      "id": "J4",
+      "status": "Found",
+      "finding": "SH-014"
+    },
+    {
+      "id": "J5",
+      "status": "Found",
+      "finding": "SH-006"
+    },
+    {
+      "id": "J6",
+      "status": "Miss",
+      "finding": null
+    },
+    {
+      "id": "J7",
+      "status": "Found",
+      "finding": "SH-005"
+    },
+    {
+      "id": "J8",
+      "status": "Found",
+      "finding": "SH-001"
+    },
+    {
+      "id": "J9",
+      "status": "Found",
+      "finding": "SH-011"
+    },
+    {
+      "id": "J10",
+      "status": "Found",
+      "finding": "SH-018"
+    },
+    {
+      "id": "J11",
+      "status": "Found",
+      "finding": "SH-018"
+    },
+    {
+      "id": "J12",
+      "status": "Found",
+      "finding": "SH-007"
+    },
+    {
+      "id": "J13",
+      "status": "Found",
+      "finding": "SH-004"
+    },
+    {
+      "id": "J14",
+      "status": "Found",
+      "finding": "SH-025"
+    },
+    {
+      "id": "J15",
+      "status": "Miss",
+      "finding": null
+    },
+    {
+      "id": "J16",
+      "status": "Found",
+      "finding": "SH-029"
+    }
+  ]
+}

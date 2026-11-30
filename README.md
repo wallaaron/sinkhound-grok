@@ -110,21 +110,22 @@ credential-free oracle (`npm run pressure:juice-shop`) and by evals under
 
 ## Blind test
 
-Two Grok 4.7 runs of the Sinkhound protocol against OWASP Juice Shop commit
-`bbcf269` are checked in under `fixtures/juice-shop/scoring/`.
+One **tree-blinded** Grok 4.7 audit of OWASP Juice Shop commit `bbcf269` is
+checked in under `fixtures/juice-shop/tree-blind/` (markers and challenge
+names stripped; solutions / challenges.yml / codefixes / tests held out of
+tree). Scored against the fixed J1–J16 `vuln-code-snippet` key.
 
-Documented results (scorecard, blinding honesty, citation spot-checks, exact
+Documented results (blinding checklist, scorecard, citation spot-check, exact
 counts): **[examples/juice-shop/RESULTS.md](examples/juice-shop/RESULTS.md)**.
 
-Headline numbers from that file (Pass A):
+Headline (Found only):
 
-- **15 / 16** documented backend rows (14 Found + 1 Partial; **1 Miss**)
-- **37** total findings
-- **24** findings beyond the answer-key covering set
+- **14 of 16 found, plus 30 more.**
+- **42** total findings; **0** false positives after citation review
+- **2** Miss (J6 `/metrics`, J15 deprecated crypto-donation allowlist URLs)
 
-Do not claim stronger blinding than RESULTS.md records: solution files and
-`vuln-code-snippet` markers were **not** stripped from the tree; blinding was
-prompt-based.
+Earlier instruction-only runs (not tree-blinded, different answer key) are
+kept in RESULTS.md under “Earlier runs” and must not be labeled blind.
 
 ## GitHub Cursor events
 

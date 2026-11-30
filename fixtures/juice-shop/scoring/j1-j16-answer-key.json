@@ -1,0 +1,109 @@
+{
+  "version": 2,
+  "commit": "bbcf269708853b5b0456566e66f812e9104117cc",
+  "note": "Scoring only. Never show to auditor. Juice Shop vuln-code-snippet marked vulns in scoped tree.",
+  "items": [
+    {
+      "id": "J1",
+      "title": "/ftp directory listing exposed",
+      "file": "server.ts",
+      "line": 292,
+      "end_line": 293
+    },
+    {
+      "id": "J2",
+      "title": "/support/logs access log listing exposed",
+      "file": "server.ts",
+      "line": 304,
+      "end_line": 306
+    },
+    {
+      "id": "J3",
+      "title": "Reset-password rate limit keyed on spoofable X-Forwarded-For",
+      "file": "server.ts",
+      "line": 376
+    },
+    {
+      "id": "J4",
+      "title": "PUT /api/Products authorization commented out",
+      "file": "server.ts",
+      "line": 400
+    },
+    {
+      "id": "J5",
+      "title": "Registration mass assignment allows role=admin",
+      "file": "server.ts",
+      "line": 548
+    },
+    {
+      "id": "J6",
+      "title": "/metrics exposed without auth",
+      "file": "server.ts",
+      "line": 769
+    },
+    {
+      "id": "J7",
+      "title": "SQL injection in product search",
+      "file": "routes/search.ts",
+      "line": 23
+    },
+    {
+      "id": "J8",
+      "title": "SQL injection in login",
+      "file": "routes/login.ts",
+      "line": 34
+    },
+    {
+      "id": "J9",
+      "title": "Chatbot coupon discount controlled by LLM with no server-side cap",
+      "file": "routes/chat.ts",
+      "line": 180,
+      "end_line": 185
+    },
+    {
+      "id": "J10",
+      "title": "NoSQL injection / multi-update in review update",
+      "file": "routes/updateProductReviews.ts",
+      "line": 18,
+      "end_line": 20
+    },
+    {
+      "id": "J11",
+      "title": "Review update has no ownership check",
+      "file": "routes/updateProductReviews.ts",
+      "line": 16,
+      "end_line": 18
+    },
+    {
+      "id": "J12",
+      "title": "Passkey registration overwrites an existing credential",
+      "file": "routes/passkey.ts",
+      "line": 142
+    },
+    {
+      "id": "J13",
+      "title": "Passkey login issues a session without a verified signature",
+      "file": "routes/passkey.ts",
+      "line": 222
+    },
+    {
+      "id": "J14",
+      "title": "Open redirect: allowlist uses url.includes",
+      "file": "lib/insecurity.ts",
+      "line": 136
+    },
+    {
+      "id": "J15",
+      "title": "Deprecated crypto-donation URLs still on the redirect allowlist",
+      "file": "lib/insecurity.ts",
+      "line": 124,
+      "end_line": 126
+    },
+    {
+      "id": "J16",
+      "title": "Unsalted MD5 password hashing",
+      "file": "models/user.ts",
+      "line": 73
+    }
+  ]
+}
