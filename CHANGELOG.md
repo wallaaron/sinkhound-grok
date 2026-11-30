@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.0
+
 ### Fixed
 
 - **J6-class miss habit:** `bot/instructions.md` now requires filing any
@@ -21,3 +23,5 @@
   `fixtures/nodegoat/` with results in `examples/nodegoat/RESULTS.md`
   (**11 of 12 found, plus 10 more.**). Juice Shop published score remains
   **14 of 16 found, plus 30 more.**
+- Upstream license files beside vendored fixtures; README third-party table.
+- Honest note in NodeGoat RESULTS about surviving teaching comments.

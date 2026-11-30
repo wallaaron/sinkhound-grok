@@ -39,6 +39,15 @@ No views/assets frontend, no tutorials, no tests.
 | Hide answer key from the auditor | **Done** | Scoring path forbidden in the audit prompt. |
 | One audit pass, no retries | **Done** | |
 
+### Surviving teaching comments
+
+The strip removed `Fix for A…` markers, but some instructional comments remained in the tree the auditor saw. Examples in the committed blind slice:
+
+- `app/routes/session.js` around lines **78** and **107** — commented ESAPI / CRLF sanitization guidance next to the failed-login `console.log` of `userName` (relates to **N8** log injection).
+- `server.js` around line **144** — `// Insecure HTTP connection` above the cleartext `http.createServer` listen.
+
+These leftovers are disclosed here for honesty. The scorecard below is unchanged (no re-run).
+
 ## Scorecard (N1–N12)
 
 Only **Found** counts in the headline.

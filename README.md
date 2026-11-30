@@ -1,8 +1,8 @@
 # Sinkhound (Grok Build)
 
-**A Cursor Agent SDK / Grok Build agent that runs a full, codebase-wide security audit and reports only vulnerabilities it can prove.**
+**An open-source Grok Build agent that reviews your codebase for security issues and backs each finding with a file and line trace and a suggested fix.**
 
-Sinkhound traces every external input to every place it can do damage (the "sink"), audits every permission check, state transition, secret, dependency, and config file, then tries to disprove each finding before reporting it. What survives comes back with an exact file and line trace and a concrete fix.
+Sinkhound traces every external input to every place it can do damage (the "sink"), audits every permission check, state transition, secret, dependency, and config file, then tries to disprove each finding before reporting it. What survives comes back with a file and line trace and a suggested fix you can verify.
 
 This repository is the [Agent SDK](https://cursor.com/docs/agent-sdk) port of [Sinkhound for Claude Code](https://github.com/wallaaron/sinkhound).
 
@@ -189,6 +189,17 @@ Sinkhound is static analysis by a model. It does not replace dynamic testing, a 
 ## Responsible use
 
 Only run Sinkhound on code you own or are authorized to assess. Treat its reports as sensitive: they describe how to exploit your systems.
+
+## Third-party code
+
+Vendored audit fixtures keep their upstream licenses next to the code:
+
+| Project | License | Upstream commit | Path |
+| --- | --- | --- | --- |
+| [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) | MIT ([`fixtures/juice-shop/LICENSE`](fixtures/juice-shop/LICENSE)) | `bbcf269708853b5b0456566e66f812e9104117cc` | `fixtures/juice-shop/` |
+| [OWASP NodeGoat](https://github.com/OWASP/NodeGoat) | Apache-2.0 ([`fixtures/nodegoat/LICENSE`](fixtures/nodegoat/LICENSE)) | `c5cb68a7084e4ae7dcc60e6a98768720a81841e8` | `fixtures/nodegoat/` |
+
+NodeGoat has no upstream `NOTICE` file. This repository’s own code remains MIT ([LICENSE](LICENSE)).
 
 ## License
 
