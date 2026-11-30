@@ -1,0 +1,36 @@
+{
+  "run": "tree-blind-n1-n12",
+  "target": "OWASP NodeGoat",
+  "commit_target": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8",
+  "total_findings": 21,
+  "confirmed": 19,
+  "likely": 2,
+  "found": 11,
+  "partial": 0,
+  "miss": 1,
+  "miss_ids": [
+    "N10"
+  ],
+  "covering_finding_ids": [
+    "SH-001",
+    "SH-002",
+    "SH-003",
+    "SH-004",
+    "SH-005",
+    "SH-006",
+    "SH-007",
+    "SH-009",
+    "SH-013",
+    "SH-014",
+    "SH-018"
+  ],
+  "findings_beyond_key": 10,
+  "false_positives": 0,
+  "citation_spot_check": {
+    "checked": 21,
+    "matched": 21,
+    "mismatched": 0
+  },
+  "headline": "11 of 12 found, plus 10 more.",
+  "juice_shop_unchanged": "14 of 16 found, plus 30 more."
+}

@@ -173,6 +173,40 @@ ML-KEM for key exchange) and a priority from data lifetime.
 - File uploads: type validation, storage, content type, size limits.
 - Containers, Kubernetes, and cloud IaC misconfigurations.
 
+### Unauthenticated internal-data endpoints (mandatory findings)
+
+Any endpoint reachable without authentication that exposes internal or
+operational data must be filed as a finding with a severity. Do not park
+these in the coverage ledger as "noticed but not filed."
+
+Examples (not exhaustive): `/metrics`, `/prometheus`, detailed `/health`
+or `/ready` payloads, debug/pprof pages, stack-trace or error dump routes,
+unauthenticated log browsers, config dumps, admin consoles, actuator or
+management endpoints.
+
+Severity is usually Medium or High depending on sensitivity (secrets,
+PII, infrastructure topology). Low only when the payload is a bare
+liveness flag with no internal detail — still file it if it is
+unauthenticated and clearly intended as internal-only.
+
+### Allowlist and denylist entry review (separate from matching logic)
+
+For every allowlist or denylist (redirect targets, CORS origins, trusted
+hosts, file-type suffixes, IP ranges, webhook sources), review the
+**entries themselves**, not only the matching algorithm:
+
+- Stale or deprecated third-party URLs (abandoned services, old donation
+  addresses, unmaintained hosts).
+- Overly broad entries (`*`, bare parent domains, `localhost` in prod).
+- Unowned or attacker-controllable values (user-influenced hosts that
+  later become trust roots).
+- Entries that expand blast radius beyond the intended product surface.
+
+Report stale/unowned/overbroad entries as **separate findings** from
+flaws in how the list is matched (substring vs exact, missing
+normalization, case folding). A correct matcher with a bad entry is still
+a finding; a bad matcher with clean entries is a different finding.
+
 ## Phase 9: The Deep Pass (mandatory)
 
 When you think you are done, you are not. Run the `deep-pass` skill.

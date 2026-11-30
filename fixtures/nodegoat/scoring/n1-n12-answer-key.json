@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "target": "OWASP NodeGoat",
+  "commit": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8",
+  "note": "Built before the auditor ran. Scorer only \u2014 never show to auditor.",
+  "items": [
+    {
+      "id": "N1",
+      "title": "SSJS injection via eval on contribution amounts",
+      "file": "app/routes/contributions.js",
+      "line": 32
+    },
+    {
+      "id": "N2",
+      "title": "NoSQL injection via unsanitized threshold in $where",
+      "file": "app/data/allocations-dao.js",
+      "line": 78
+    },
+    {
+      "id": "N3",
+      "title": "IDOR: allocations userId taken from URL params",
+      "file": "app/routes/allocations.js",
+      "line": 18
+    },
+    {
+      "id": "N4",
+      "title": "Open redirect: /learn redirects to req.query.url",
+      "file": "app/routes/index.js",
+      "line": 71
+    },
+    {
+      "id": "N5",
+      "title": "SSRF: research fetches attacker-controlled URL",
+      "file": "app/routes/research.js",
+      "line": 15
+    },
+    {
+      "id": "N6",
+      "title": "Missing function-level access control on /benefits",
+      "file": "app/routes/index.js",
+      "line": 54
+    },
+    {
+      "id": "N7",
+      "title": "Passwords stored and compared in plaintext",
+      "file": "app/data/user-dao.js",
+      "line": 25
+    },
+    {
+      "id": "N8",
+      "title": "Log injection: unsanitized username logged on failed login",
+      "file": "app/routes/session.js",
+      "line": 64
+    },
+    {
+      "id": "N9",
+      "title": "ReDoS: catastrophic backtracking in bankRouting regex",
+      "file": "app/routes/profile.js",
+      "line": 59
+    },
+    {
+      "id": "N10",
+      "title": "XSS: website HTML-encoded but used in URL context",
+      "file": "app/routes/profile.js",
+      "line": 28
+    },
+    {
+      "id": "N11",
+      "title": "Swig autoescape disabled (stored XSS surface)",
+      "file": "server.js",
+      "line": 137
+    },
+    {
+      "id": "N12",
+      "title": "Hardcoded weak session cookie secret",
+      "file": "config/env/all.js",
+      "line": 8
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "findings": [
+    {
+      "id": "SH-001",
+      "severity": "Critical",
+      "title": "Contribution fields are evaluated as server-side JavaScript",
+      "cwe": "CWE-94",
+      "file": "app/routes/contributions.js",
+      "line": 32,
+      "confidence": "Confirmed",
+      "summary": "POST /contributions is reachable by any self-registered user and passes req.body.preTax, req.body.afterTax, and req.body.roth to eval before any numeric check. Signup is unauthenticated and writes req.session.userId, so an attacker with no pre-existing account can run arbitrary Node.js, including child_process, in the server process. The later isNaN and 30% checks run only after eval returns."
+    },
+    {
+      "id": "SH-002",
+      "severity": "High",
+      "title": "Allocation threshold is interpolated into a MongoDB $where expression",
+      "cwe": "CWE-943",
+      "file": "app/data/allocations-dao.js",
+      "line": 78,
+      "confidence": "Confirmed",
+      "summary": "GET /allocations/:userId forwards req.query.threshold into getByUserIdAndThreshold. When the parameter is present, the DAO builds a $where string that wraps the raw threshold in single quotes. A signed-in user can break out of that quote and run JavaScript inside MongoDB, return every user's allocations, or hang the database with a loop. The integer-parsed threshold path is commented out and is not the value that is queried."
+    },
+    {
+      "id": "SH-003",
+      "severity": "High",
+      "title": "Research quote URL is taken from the query string and fetched server-side",
+      "cwe": "CWE-918",
+      "file": "app/routes/research.js",
+      "line": 15,
+      "confidence": "Confirmed",
+      "summary": "GET /research?symbol=&url= concatenates both query parameters and passes the result to needle.get with no host allowlist. A signed-in user can make the server request internal HTTP services, including link-local metadata addresses, and the response body is written back to the caller. needle 2.2.4 does not follow redirects unless follow_max is set, so this is a direct-request SSRF rather than a redirect hop."
+    },
+    {
+      "id": "SH-004",
+      "severity": "High",
+      "title": "Allocation lookup uses the URL user id instead of the session",
+      "cwe": "CWE-639",
+      "file": "app/routes/allocations.js",
+      "line": 17,
+      "confidence": "Confirmed",
+      "summary": "GET /allocations/:userId is only behind isLoggedIn. displayAllocations reads userId from req.params; the session userId read is commented out. The DAO queries allocations for that parsed id and then attaches the owner's userName, firstName, and lastName. Any signed-in user can read another user's stock, fund, and bond allocations. User ids are sequential values from getNextSequence."
+    },
+    {
+      "id": "SH-005",
+      "severity": "High",
+      "title": "Benefits administration is available to every signed-in user",
+      "cwe": "CWE-285",
+      "file": "app/routes/index.js",
+      "line": 55,
+      "confidence": "Confirmed",
+      "summary": "The live GET and POST /benefits routes use isLoggedIn and do not use isAdminUserMiddleware. The admin-wrapped registrations sit next to a stray comment closer and would not run first even if that syntax error were removed, because Express keeps the earlier match. displayBenefits loads every non-admin user document with no field projection, so the view model includes plaintext passwords and any stored SSN or bank fields, and it hardcodes user.isAdmin to true. updateBenefits writes benefitStartDate for whatever userId is posted."
+    },
+    {
+      "id": "SH-006",
+      "severity": "High",
+      "title": "Passwords, SSNs, and bank details are stored in cleartext",
+      "cwe": "CWE-312",
+      "file": "app/data/user-dao.js",
+      "line": 25,
+      "confidence": "Confirmed",
+      "summary": "addUser stores the signup password as submitted, and validateLogin compares it with ===. The bcrypt.hashSync path is commented out. ProfileDAO.updateUser writes ssn, dob, bankAcc, and bankRouting with $set and never calls the encrypt helper. Those helpers are also unreachable: profile-dao.js fails to parse at a stray */ on line 40, and updateUser would not call them even if that token were removed. Dashboard rendering spreads the full user document, including the password, into the view model."
+    },
+    {
+      "id": "SH-007",
+      "severity": "High",
+      "title": "Template auto-escaping is off and memo and profile text is stored raw",
+      "cwe": "CWE-79",
+      "file": "server.js",
+      "line": 137,
+      "confidence": "Likely",
+      "summary": "swig.setDefaults sets autoescape to false; the true setting is commented beside it. POST /memos inserts req.body.memo with no encoding, and getAllMemos returns every memo to every signed-in user. Profile update stores firstName and the other identity fields raw, and the routing-number error path assigns that firstName to a variable named firstNameSafeString without encoding. Exploitability of the HTML response depends on the view files, which are not in this slice. The server-side choice to disable escaping and to pass the raw strings into res.render is present."
+    },
+    {
+      "id": "SH-008",
+      "severity": "Medium",
+      "title": "Research response body is written to the browser as HTML",
+      "cwe": "CWE-79",
+      "file": "app/routes/research.js",
+      "line": 25,
+      "confidence": "Confirmed",
+      "summary": "When the fetched URL returns HTTP 200, the handler sets Content-Type to text/html and res.write's the body with no encoding. An attacker who can get a signed-in user to open /research?symbol=&url=https://attacker/ serves arbitrary HTML and script in the application origin. There is no CSP because the helmet block in server.js is commented out. Script running in that origin can call the contribution and profile endpoints as the victim."
+    },
+    {
+      "id": "SH-009",
+      "severity": "Medium",
+      "title": "The learn link redirects to an arbitrary query URL",
+      "cwe": "CWE-601",
+      "file": "app/routes/index.js",
+      "line": 72,
+      "confidence": "Confirmed",
+      "summary": "GET /learn is behind isLoggedIn and then calls res.redirect(req.query.url) with no allowlist, scheme check, or relative-path restriction. A signed-in user who follows /learn?url=https://evil.example is sent off-site. There is no redirect allowlist in this tree whose entries could be reviewed separately; the missing check is the whole control."
+    },
+    {
+      "id": "SH-010",
+      "severity": "Medium",
+      "title": "Login keeps the pre-authentication session identifier",
+      "cwe": "CWE-384",
+      "file": "app/routes/session.js",
+      "line": 116,
+      "confidence": "Confirmed",
+      "summary": "handleLoginRequest assigns req.session.userId and redirects. It does not call req.session.regenerate, even though the comments directly above describe that fix and handleSignup does regenerate. The session middleware also sets saveUninitialized and resave to true, and the cookie secure flag is inside a comment. Because the server listens with http.createServer, a network attacker who can plant the pre-login cookie rides the victim's session after a successful login."
+    },
+    {
+      "id": "SH-011",
+      "severity": "Medium",
+      "title": "CSRF protection is commented out on state-changing routes",
+      "cwe": "CWE-352",
+      "file": "server.js",
+      "line": 107,
+      "confidence": "Confirmed",
+      "summary": "The csurf require and the middleware that would set res.locals.csrftoken are commented out. POST /profile, /contributions, /benefits, /memos, /login, and /signup therefore rely only on the session cookie. The application never sets SameSite. Current browsers that default a missing SameSite to Lax block cross-site POST cookies, but GET /logout destroys the session and still runs on a top-level cross-site navigation. Clients that do not apply that default can also forge the POST actions, including benefit and bank-detail updates."
+    },
+    {
+      "id": "SH-012",
+      "severity": "Medium",
+      "title": "The server listens in cleartext and the TLS setup is commented out",
+      "cwe": "CWE-319",
+      "file": "server.js",
+      "line": 145,
+      "confidence": "Confirmed",
+      "summary": "http.createServer is the only listen call. The https.createServer block, certificate load, and cookie.secure flag are comments. Login passwords, session cookies, profile SSNs, and bank fields travel without TLS. An on-path attacker can read those values and plant the session cookie used by the fixation bug."
+    },
+    {
+      "id": "SH-013",
+      "severity": "Medium",
+      "title": "Session, crypto, and ZAP API secrets are hardcoded and printed at startup",
+      "cwe": "CWE-798",
+      "file": "config/config.js",
+      "line": 13,
+      "confidence": "Confirmed",
+      "summary": "config/env/all.js sets cookieSecret to session_cookie_secret_key_here and cryptoKey to a_secure_key_for_crypto_here. development.js and test.js both set zapApiKey to v9dn0balpqas1pcc281tn5ood1 for 192.168.56.20:8080. config.js logs the merged object with util.inspect on every load, and NODE_ENV defaults to development, so the ZAP key is included unless production is set explicitly. The session store is server-side MemoryStore, so the cookie secret alone does not let a remote attacker mint a userId, but anyone who can read the source or the process logs obtains all three secrets."
+    },
+    {
+      "id": "SH-014",
+      "severity": "Medium",
+      "title": "Bank-routing validation uses a nested quantifier that hangs the event loop",
+      "cwe": "CWE-1333",
+      "file": "app/routes/profile.js",
+      "line": 59,
+      "confidence": "Confirmed",
+      "summary": "handleProfileUpdate tests bankRouting against /([0-9]+)+\\#/ before saving. The nested + is catastrophic when the input is a run of digits with no trailing hash. A local timing check of 28 digits blocked the process for about 13 seconds; a longer run stalls the Node event loop for every user. The pattern is also unanchored, so any text that merely contains digits and a hash, including markup, is accepted and stored."
+    },
+    {
+      "id": "SH-015",
+      "severity": "Medium",
+      "title": "Signup accepts trivial passwords and login has no throttle",
+      "cwe": "CWE-521",
+      "file": "app/routes/session.js",
+      "line": 144,
+      "confidence": "Confirmed",
+      "summary": "The live password check is /^.{1,20}$/. The complexity pattern and the error text that demands 8 to 18 mixed-case characters are not what runs. RegExp.test stringifies non-strings, which was verified: undefined and a plain object both pass, so an omitted password satisfies the format check. handleLoginRequest has no failure counter, delay, or lockout, and the username oracle in the same handler tells the attacker which accounts exist before they guess."
+    },
+    {
+      "id": "SH-016",
+      "severity": "Medium",
+      "title": "The error middleware sends the raw exception into the error view",
+      "cwe": "CWE-209",
+      "file": "app/routes/error.js",
+      "line": 11,
+      "confidence": "Likely",
+      "summary": "errorHandler logs err.message and err.stack and then res.render's error-template with the live exception object. Login, signup, and the authenticated handlers all call next(err) on unexpected failures, including eval exceptions and database errors, so an unauthenticated caller can reach this path. The slice does not contain error-template, so whether the stack is printed in HTML is the remaining hop. The server does place the full Error, stack included, in the view model."
+    },
+    {
+      "id": "SH-017",
+      "severity": "Low",
+      "title": "Login uses different errors for an unknown user and a bad password",
+      "cwe": "CWE-204",
+      "file": "app/routes/session.js",
+      "line": 85,
+      "confidence": "Confirmed",
+      "summary": "validateLogin sets noSuchUser or invalidPassword. The login handler renders loginError as Invalid username in the first case and Invalid password in the second. A generic Invalid username and/or password string is declared and never used. The two responses are distinguishable at the res.render arguments, which supports username harvesting ahead of the unthrottled password guesses."
+    },
+    {
+      "id": "SH-018",
+      "severity": "Low",
+      "title": "Failed login writes the raw username into the log",
+      "cwe": "CWE-117",
+      "file": "app/routes/session.js",
+      "line": 64,
+      "confidence": "Confirmed",
+      "summary": "On noSuchUser the handler console.log's the submitted userName with no newline stripping. The encoding fixes are comments directly under the call. A username containing CR or LF forges extra log lines in whatever captures stdout. This is reachable without authentication."
+    },
+    {
+      "id": "SH-019",
+      "severity": "Low",
+      "title": "Clickjacking, CSP, HSTS, nosniff, and cache protections are commented out",
+      "cwe": "CWE-693",
+      "file": "server.js",
+      "line": 42,
+      "confidence": "Confirmed",
+      "summary": "helmet is not required. app.disable of x-powered-by, helmet.frameguard, noCache, contentSecurityPolicy, hsts, and dont-sniff-mimetype all sit inside a block comment. Express therefore keeps the X-Powered-By header, and responses have no frame denial, no CSP, and no HSTS. The session cookie block that would set httpOnly and secure is also commented; express-session's own default still sets httpOnly, but secure stays false and SameSite is unset."
+    },
+    {
+      "id": "SH-020",
+      "severity": "Low",
+      "title": "The default script-include entry loads livereload from whatever host the browser is on",
+      "cwe": "CWE-829",
+      "file": "config/env/development.js",
+      "line": 11,
+      "confidence": "Confirmed",
+      "summary": "NODE_ENV defaults to development, and that file replaces environmentalScripts with one entry: a script tag that document.write's http:// plus location.host on port 35729/livereload.js. The list is not a pinned origin. It is passed into the login and signup views, which are unauthenticated, and swig auto-escaping is off. This is a bad allowlist entry, separate from the open redirect and the SSRF, which have no list at all. production.js is an empty object, so the safe empty array in all.js is kept only when NODE_ENV is production."
+    },
+    {
+      "id": "SH-021",
+      "severity": "Low",
+      "title": "A development dependency tracks an unpinned GitHub tarball, and another tracks latest",
+      "cwe": "CWE-829",
+      "file": "package.json",
+      "line": 51,
+      "confidence": "Confirmed",
+      "summary": "devDependencies pins grunt-if to https://github.com/binarymist/grunt-if/tarball/master and grunt-env to latest. There is no lockfile in this slice. Every install of the git dependency resolves whatever master is at that moment, including install scripts. These are not imported by server.js, so they do not change the request path, but they are an unpinned supply-chain edge for anyone who installs the package."
+    }
+  ]
+}

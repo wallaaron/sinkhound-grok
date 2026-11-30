@@ -127,6 +127,27 @@ Headline (Found only):
 Earlier instruction-only runs (not tree-blinded, different answer key) are
 kept in RESULTS.md under “Earlier runs” and must not be labeled blind.
 
+### Miss-habit regression evals
+
+`evals/miss-habits.eval.ts` (tag `miss-habits`) gates the two Juice Shop miss
+classes with tiny synthetic apps:
+
+- Unauthenticated `/metrics` must be a filed finding (not ledger-only).
+- Stale redirect-allowlist entries must be reported separately from matching.
+
+```bash
+npx @grok/agent-sdk eval --dir . --tag miss-habits
+```
+
+### OWASP NodeGoat (separate tree-blind validation)
+
+A second tree-blinded Grok 4.7 audit of [OWASP NodeGoat](https://github.com/OWASP/NodeGoat)
+commit `c5cb68a` lives under `fixtures/nodegoat/`. Answer key built before the
+run. **Does not change the Juice Shop headline.**
+
+Results: **[examples/nodegoat/RESULTS.md](examples/nodegoat/RESULTS.md)** —
+**11 of 12 found, plus 10 more.**
+
 ## GitHub Cursor events
 
 The channel uses `cursorAccount: true` so local playground serve works without
