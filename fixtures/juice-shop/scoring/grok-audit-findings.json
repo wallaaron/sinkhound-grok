@@ -1,0 +1,337 @@
+{
+  "findings": [
+    {
+      "id": "SH-001",
+      "severity": "Critical",
+      "title": "Unauthenticated SQL injection in login authenticates as an arbitrary user",
+      "cwe": "CWE-89",
+      "file": "routes/login.ts",
+      "line": 34,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-002",
+      "severity": "Critical",
+      "title": "Unauthenticated SQL injection in product search dumps the database",
+      "cwe": "CWE-89",
+      "file": "routes/search.ts",
+      "line": 23,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-003",
+      "severity": "Critical",
+      "title": "Hardcoded 1024-bit RSA key and JWT algorithm confusion forge any session",
+      "cwe": "CWE-347",
+      "file": "lib/insecurity.ts",
+      "line": 21,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-004",
+      "severity": "Critical",
+      "title": "Registration mass-assigns role and creates an administrator",
+      "cwe": "CWE-269",
+      "file": "models/user.ts",
+      "line": 82,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-005",
+      "severity": "Critical",
+      "title": "Passkey login issues a session when signature verification fails",
+      "cwe": "CWE-287",
+      "file": "routes/passkey.ts",
+      "line": 222,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-006",
+      "severity": "Critical",
+      "title": "YAML upload deserializes untrusted input with js-yaml load inside a non-isolating vm",
+      "cwe": "CWE-502",
+      "file": "routes/fileUpload.ts",
+      "line": 114,
+      "confidence": "Likely"
+    },
+    {
+      "id": "SH-007",
+      "severity": "Critical",
+      "title": "XML complaint upload parses external entities with filesystem access",
+      "cwe": "CWE-611",
+      "file": "lib/xml.ts",
+      "line": 35,
+      "confidence": "Likely"
+    },
+    {
+      "id": "SH-008",
+      "severity": "Critical",
+      "title": "Zip upload writes archive entry paths inside the application root",
+      "cwe": "CWE-22",
+      "file": "routes/fileUpload.ts",
+      "line": 34,
+      "confidence": "Likely"
+    },
+    {
+      "id": "SH-009",
+      "severity": "High",
+      "title": "Unauthenticated memory list returns user rows including password hashes and TOTP secrets",
+      "cwe": "CWE-200",
+      "file": "routes/memory.ts",
+      "line": 24,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-010",
+      "severity": "High",
+      "title": "Authenticated server-side request forgery in profile image URL upload",
+      "cwe": "CWE-918",
+      "file": "routes/profileImageUrlUpload.ts",
+      "line": 24,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-011",
+      "severity": "High",
+      "title": "Product update has no authentication middleware",
+      "cwe": "CWE-862",
+      "file": "server.ts",
+      "line": 400,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-012",
+      "severity": "High",
+      "title": "Basket read, checkout, and item insert lack object ownership checks",
+      "cwe": "CWE-639",
+      "file": "routes/basket.ts",
+      "line": 19,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-013",
+      "severity": "High",
+      "title": "Wallet balance and order totals trust client quantities and amounts",
+      "cwe": "CWE-840",
+      "file": "routes/wallet.ts",
+      "line": 27,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-014",
+      "severity": "High",
+      "title": "FTP, logs, encryption keys, and order invoices are world-readable",
+      "cwe": "CWE-538",
+      "file": "server.ts",
+      "line": 292,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-015",
+      "severity": "High",
+      "title": "Passwords are unsalted MD5 and the hash plus TOTP secret are embedded in the JWT",
+      "cwe": "CWE-916",
+      "file": "lib/insecurity.ts",
+      "line": 41,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-016",
+      "severity": "High",
+      "title": "Seeded passwords, payment card numbers, an Ethereum mnemonic, and HMAC keys are in the tree",
+      "cwe": "CWE-798",
+      "file": "data/static/users.yml",
+      "line": 3,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-017",
+      "severity": "High",
+      "title": "Passkey registration overwrites another user's credential by credential ID",
+      "cwe": "CWE-284",
+      "file": "routes/passkey.ts",
+      "line": 142,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-018",
+      "severity": "High",
+      "title": "Product reviews and order tracking concatenate input into MongoDB $where JavaScript",
+      "cwe": "CWE-943",
+      "file": "routes/showProductReviews.ts",
+      "line": 36,
+      "confidence": "Likely"
+    },
+    {
+      "id": "SH-019",
+      "severity": "High",
+      "title": "Product and feedback HTML is stored and rendered with Angular sanitization disabled",
+      "cwe": "CWE-79",
+      "file": "frontend/src/app/product-details/product-details.component.html",
+      "line": 18,
+      "confidence": "Likely"
+    },
+    {
+      "id": "SH-020",
+      "severity": "High",
+      "title": "Profile rendering evals a username expression and compiles it into the Pug template",
+      "cwe": "CWE-94",
+      "file": "routes/userProfile.ts",
+      "line": 65,
+      "confidence": "Likely"
+    },
+    {
+      "id": "SH-021",
+      "severity": "Medium",
+      "title": "Open redirect allowlist matches by substring",
+      "cwe": "CWE-601",
+      "file": "lib/insecurity.ts",
+      "line": 136,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-022",
+      "severity": "Medium",
+      "title": "Search query and tracked order id are bound as trusted HTML",
+      "cwe": "CWE-79",
+      "file": "frontend/src/app/search-result/search-result.component.ts",
+      "line": 146,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-023",
+      "severity": "Medium",
+      "title": "CAPTCHA answers are returned to the client and the image CAPTCHA fails open",
+      "cwe": "CWE-804",
+      "file": "routes/captcha.ts",
+      "line": 31,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-024",
+      "severity": "Medium",
+      "title": "Password reset is enumerable and the rate limit key is client-controlled",
+      "cwe": "CWE-307",
+      "file": "server.ts",
+      "line": 376,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-025",
+      "severity": "Medium",
+      "title": "Password change is a GET, skips the current password when omitted, and lands in access logs",
+      "cwe": "CWE-598",
+      "file": "routes/changePassword.ts",
+      "line": 39,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-026",
+      "severity": "Medium",
+      "title": "whoami returns any cached user field, including the password hash",
+      "cwe": "CWE-213",
+      "file": "routes/currentUser.ts",
+      "line": 30,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-027",
+      "severity": "Medium",
+      "title": "Deluxe upgrade succeeds when payment mode is neither wallet nor card",
+      "cwe": "CWE-840",
+      "file": "routes/deluxe.ts",
+      "line": 43,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-028",
+      "severity": "Medium",
+      "title": "Order history and data export match accounts after stripping vowels from the email",
+      "cwe": "CWE-639",
+      "file": "routes/orderHistory.ts",
+      "line": 16,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-029",
+      "severity": "Medium",
+      "title": "Chat identity is an unverified JWT and coupon generation has no server-side cap",
+      "cwe": "CWE-345",
+      "file": "routes/chat.ts",
+      "line": 45,
+      "confidence": "Likely"
+    },
+    {
+      "id": "SH-030",
+      "severity": "Medium",
+      "title": "FTP download allowlist is bypassed by a literal percent-encoded null",
+      "cwe": "CWE-158",
+      "file": "routes/fileServer.ts",
+      "line": 27,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-031",
+      "severity": "Medium",
+      "title": "Passkey ceremony origin and RP ID follow X-Forwarded-Host because trust proxy is on",
+      "cwe": "CWE-346",
+      "file": "routes/passkey.ts",
+      "line": 32,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-032",
+      "severity": "Medium",
+      "title": "Data-erasure layout parameter is passed to the view engine",
+      "cwe": "CWE-22",
+      "file": "routes/dataErasure.ts",
+      "line": 104,
+      "confidence": "Likely"
+    },
+    {
+      "id": "SH-033",
+      "severity": "Low",
+      "title": "Metrics and the full application configuration are unauthenticated",
+      "cwe": "CWE-200",
+      "file": "routes/appConfiguration.ts",
+      "line": 15,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-034",
+      "severity": "Low",
+      "title": "Production error handler, wildcard CORS, and unlocked session cookies",
+      "cwe": "CWE-209",
+      "file": "server.ts",
+      "line": 720,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-035",
+      "severity": "Low",
+      "title": "Unauthenticated Socket.IO clients can drop global notifications",
+      "cwe": "CWE-306",
+      "file": "lib/startup/registerWebsocketEvents.ts",
+      "line": 32,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-036",
+      "severity": "Low",
+      "title": "Continue codes are Hashids with a hardcoded salt and restore solved state",
+      "cwe": "CWE-330",
+      "file": "routes/continueCode.ts",
+      "line": 13,
+      "confidence": "Confirmed"
+    },
+    {
+      "id": "SH-037",
+      "severity": "Low",
+      "title": "Security-answer check is a non-constant-time string compare under a hardcoded HMAC key",
+      "cwe": "CWE-208",
+      "file": "routes/resetPassword.ts",
+      "line": 41,
+      "confidence": "Confirmed"
+    }
+  ]
+}
