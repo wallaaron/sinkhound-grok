@@ -1,0 +1,129 @@
+# Sinkhound (Grok Build)
+
+**A Cursor Agent SDK / Grok Build agent that runs a full, codebase-wide security audit and reports only vulnerabilities it can prove.**
+
+Sinkhound traces every external input to every place it can do damage (the "sink"), audits every permission check, state transition, secret, dependency, and config file, then tries to disprove each finding before reporting it. What survives comes back with an exact file and line trace and a concrete fix.
+
+This repository is the [Agent SDK](https://cursor.com/docs/agent-sdk) port of [Sinkhound for Claude Code](https://github.com/wallaaron/sinkhound).
+
+## Why "Sinkhound"
+
+In security analysis, data flows from a **source** (untrusted input) to a **sink** (a dangerous operation like a SQL query, shell command, or file write). Sinkhound hunts those paths down, including the multi-hop ones that cross files, services, background jobs, and databases.
+
+## What it audits
+
+| Area | Coverage |
+|---|---|
+| Input to sink tracing | Injection (SQL, NoSQL, command, template, LDAP, header), XSS, SSRF, path traversal, deserialization, open redirect, ReDoS, prompt injection into agent tools |
+| Authentication and authorization | Route-by-route permission matrix, IDOR/BOLA, tenant isolation, mass assignment, JWT/OAuth/session flaws, inconsistent enforcement across REST, GraphQL, WebSocket, and jobs |
+| State transitions | Workflow skipping, race conditions, TOCTOU, replay, idempotency, boundary values |
+| Secrets and crypto | Hardcoded secrets, secrets in logs, insecure fallbacks, weak crypto, non-constant-time comparisons |
+| RSA exposure and post-quantum readiness | Inventory of RSA in SSH, TLS, JWTs, signing, and key wrapping; migration paths to Ed25519, ECDSA, or hybrid ML-KEM |
+| Dependencies and supply chain | Known CVEs with reachability, unpinned versions, install scripts, GitHub Actions script injection and `pull_request_target` risks |
+| Configuration and infrastructure | CORS, CSP, cookies, debug modes, uploads, Docker, Kubernetes, Terraform and cloud IAM |
+
+## How it works
+
+1. **Map** the system: frameworks, entry points, trust boundaries, data stores, deployment surface.
+2. **Inventory** every source and every sink.
+3. **Trace** sources to sinks across functions, files, services, queues, and stored data.
+4. **Audit** authorization, state transitions, secrets, dependencies, and configuration.
+5. **Deep Pass**: a mandatory second, adversarial pass that chains low-severity issues into high-severity ones and rechecks every guard for alternate paths.
+6. **Disprove**: every candidate is tested against upstream guards. Only reachable, unguarded issues are reported.
+
+## Install
+
+```bash
+git clone https://github.com/wallaaron/sinkhound-grok.git
+cd sinkhound-grok
+npm install
+```
+
+Requires Node 22.13+.
+
+## Local playground
+
+```bash
+npx @grok/agent-sdk login
+npx @grok/agent-sdk dev
+```
+
+Open the playground URL the CLI prints. Paste or mount the codebase you want audited, then ask:
+
+```text
+Run a full Sinkhound security audit of this codebase.
+```
+
+Scoped runs:
+
+```text
+Build only the Crypto Exposure Inventory for this repo.
+Audit authorization across every API route.
+Run the Deep Pass on the payments service.
+```
+
+## GitHub pull request audits
+
+1. Edit `bot/lib/repos.ts` so `REPOS` lists the repositories Sinkhound should watch (same GitHub owner).
+2. Connect those repos to your Cursor GitHub account.
+3. Run with Cursor events:
+
+```bash
+npx @grok/agent-sdk login
+npx @grok/agent-sdk serve --dir . --cursor-events --repo wallaaron/your-app
+```
+
+Replay a PR locally:
+
+```bash
+npx @grok/agent-sdk github replay https://github.com/owner/repo/pull/1 --dir .
+```
+
+On each watched PR, Sinkhound seeds the diff plus changed file contents, runs the audit, and posts one review comment via `post_findings`.
+
+## Validate
+
+```bash
+npx @grok/agent-sdk validate --dir .
+npx @grok/agent-sdk info --dir . --json
+npm run check
+npx @grok/agent-sdk eval --dir . --list
+```
+
+## Guardrails
+
+- **Read-only.** Harness tools are limited to `read`, `grep`, `glob`, and `ls`. No shell, no edits.
+- **No live attacks.** It never sends traffic to production, staging, or third-party systems.
+- **No invented evidence.** Every finding cites a file and line it actually read.
+
+## Repository layout
+
+```
+.
+├── bot/
+│   ├── agent.ts              # Model + read-only harness tools
+│   ├── instructions.md       # Full Sinkhound audit protocol
+│   ├── channels/github.ts    # PR audits via Cursor GitHub connection
+│   ├── lib/repos.ts          # Watched GitHub repos
+│   ├── skills/               # deep-pass, crypto-inventory, auth-matrix
+│   └── tools/post_findings.ts
+├── evals/
+├── LICENSE
+└── README.md
+```
+
+## Limitations
+
+Sinkhound is static analysis by a model. It does not replace dynamic testing, a penetration test, or human review for high-stakes releases. Runtime configuration it cannot see is flagged as an unconfirmed lead.
+
+## Responsible use
+
+Only run Sinkhound on code you own or are authorized to assess. Treat its reports as sensitive: they describe how to exploit your systems.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+## Author
+
+Built by [Aaron Wall](https://linkedin.com/in/aaronmwall). Issues and pull requests welcome.

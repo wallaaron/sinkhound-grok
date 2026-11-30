@@ -1,0 +1,19 @@
+{
+  "name": "sinkhound-grok",
+  "private": true,
+  "type": "module",
+  "description": "Grok Build agent for deep, codebase-wide security audits: source-to-sink tracing, verified findings, file:line fixes, and RSA exposure mapping.",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "dev": "agent-sdk dev",
+    "validate": "agent-sdk validate --dir ."
+  },
+  "dependencies": {
+    "@grok/agent-sdk": "^0.7.4",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "6.0.3"
+  }
+}
