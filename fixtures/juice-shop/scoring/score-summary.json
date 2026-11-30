@@ -1,0 +1,12 @@
+{
+  "grok-audit-report.md": {
+    "hit_rate": "16/16",
+    "total_sh_ids": 37,
+    "extras": 21
+  },
+  "blind-audit-report.md": {
+    "hit_rate": "16/16",
+    "total_sh_ids": 33,
+    "extras": 17
+  }
+}

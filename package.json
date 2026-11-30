@@ -9,6 +9,8 @@
     "validate": "agent-sdk validate --dir .",
     "pressure": "node scripts/pressure-test.mjs",
     "pressure:juice-shop": "node scripts/juice-shop-oracle.mjs",
+    "pressure:juice-shop-blind": "node scripts/juice-shop-blind-audit.mjs",
+    "score:juice-shop": "node scripts/score-juice-shop-report.mjs",
     "test:unit": "tsx scripts/unit-lib.mts"
   },
   "dependencies": {

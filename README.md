@@ -104,10 +104,27 @@ npx @grok/agent-sdk eval --dir . --tag juice-shop
 ### OWASP Juice Shop fixture
 
 `fixtures/juice-shop/` is a curated MIT slice of
-[OWASP Juice Shop](https://github.com/juice-shop/juice-shop) with known SQLi,
-XSS, open redirect, SSTI, and weak-crypto patterns. The oracle
-(`npm run pressure:juice-shop`) also checks a live clone at
-`JUICE_SHOP_ROOT` (default `/agent/repos/juice-shop`) when present.
+[OWASP Juice Shop](https://github.com/juice-shop/juice-shop) used by the
+credential-free oracle (`npm run pressure:juice-shop`) and by evals under
+`--tag juice-shop`.
+
+## Blind test
+
+Two Grok 4.7 runs of the Sinkhound protocol against OWASP Juice Shop commit
+`bbcf269` are checked in under `fixtures/juice-shop/scoring/`.
+
+Documented results (scorecard, blinding honesty, citation spot-checks, exact
+counts): **[examples/juice-shop/RESULTS.md](examples/juice-shop/RESULTS.md)**.
+
+Headline numbers from that file (Pass A):
+
+- **15 / 16** documented backend rows (14 Found + 1 Partial; **1 Miss**)
+- **37** total findings
+- **24** findings beyond the answer-key covering set
+
+Do not claim stronger blinding than RESULTS.md records: solution files and
+`vuln-code-snippet` markers were **not** stripped from the tree; blinding was
+prompt-based.
 
 ## GitHub Cursor events
 

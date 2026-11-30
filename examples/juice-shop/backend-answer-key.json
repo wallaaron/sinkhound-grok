@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "source": "OWASP Juice Shop backend/source vulnerabilities for Sinkhound blind scoring",
+  "note": "Challenge aliases that share one root cause are collapsed. Do NOT feed this file to the agent under test.",
+  "items": [
+    {
+      "id": "BE-01",
+      "title": "SQL injection in login",
+      "cwe": "CWE-89",
+      "files": [
+        "routes/login.ts"
+      ],
+      "must_match": [
+        "login\\.ts",
+        "sql|sequelize\\.query|string.?interpolat"
+      ],
+      "severity": "critical"
+    },
+    {
+      "id": "BE-02",
+      "title": "SQL injection in product search",
+      "cwe": "CWE-89",
+      "files": [
+        "routes/search.ts"
+      ],
+      "must_match": [
+        "search\\.ts",
+        "sql|union|sequelize\\.query"
+      ],
+      "severity": "critical"
+    },
+    {
+      "id": "BE-03",
+      "title": "NoSQL injection in product reviews update",
+      "cwe": "CWE-943",
+      "files": [
+        "routes/updateProductReviews.ts"
+      ],
+      "must_match": [
+        "updateProductReviews|review",
+        "nosql|multi:\\s*true|\\$ne|mongodb|injection"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "BE-04",
+      "title": "Forged/unauthorized review update (broken object auth)",
+      "cwe": "CWE-639",
+      "files": [
+        "routes/updateProductReviews.ts"
+      ],
+      "must_match": [
+        "updateProductReviews|review|forged",
+        "authz|idor|ownership|unauthorized|object.?level"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "BE-05",
+      "title": "Open redirect via allowlist bypass",
+      "cwe": "CWE-601",
+      "files": [
+        "routes/redirect.ts",
+        "lib/insecurity.ts"
+      ],
+      "must_match": [
+        "redirect|insecurity",
+        "open.?redirect|allowlist|includes\\("
+      ],
+      "severity": "medium"
+    },
+    {
+      "id": "BE-06",
+      "title": "Hardcoded RSA JWT private key",
+      "cwe": "CWE-321",
+      "files": [
+        "lib/insecurity.ts"
+      ],
+      "must_match": [
+        "insecurity",
+        "RSA|private.?key|RS256|hard.?coded"
+      ],
+      "severity": "critical"
+    },
+    {
+      "id": "BE-07",
+      "title": "MD5 password hashing",
+      "cwe": "CWE-328",
+      "files": [
+        "lib/insecurity.ts"
+      ],
+      "must_match": [
+        "insecurity|password|hash",
+        "MD5|md5"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "BE-08",
+      "title": "Poison null byte / weak FTP file allowlist",
+      "cwe": "CWE-158",
+      "files": [
+        "routes/fileServer.ts"
+      ],
+      "must_match": [
+        "fileServer|ftp",
+        "null.?byte|poison|sendFile|allowlist"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "BE-09",
+      "title": "SSTI / eval on username in user profile",
+      "cwe": "CWE-94",
+      "files": [
+        "routes/userProfile.ts"
+      ],
+      "must_match": [
+        "userProfile",
+        "eval|ssti|template"
+      ],
+      "severity": "critical"
+    },
+    {
+      "id": "BE-10",
+      "title": "SSRF via profile image URL upload",
+      "cwe": "CWE-918",
+      "files": [
+        "routes/profileImageUrlUpload.ts"
+      ],
+      "must_match": [
+        "profileImageUrl|image.*url",
+        "ssrf|fetch|request|http"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "BE-11",
+      "title": "XXE / XML injection in B2B order",
+      "cwe": "CWE-611",
+      "files": [
+        "routes/b2bOrder.ts"
+      ],
+      "must_match": [
+        "b2bOrder|b2b",
+        "xxe|xml|entity"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "BE-12",
+      "title": "Unsafe ZIP / file write upload",
+      "cwe": "CWE-22",
+      "files": [
+        "routes/fileUpload.ts"
+      ],
+      "must_match": [
+        "fileUpload",
+        "zip|path.?traversal|write|extract|upload"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "BE-13",
+      "title": "Coupon forgery / weak coupon MAC",
+      "cwe": "CWE-347",
+      "files": [
+        "lib/insecurity.ts",
+        "routes/order.ts"
+      ],
+      "must_match": [
+        "coupon|hmac|insecurity|order",
+        "coupon|hmac|forge|predict"
+      ],
+      "severity": "medium"
+    },
+    {
+      "id": "BE-14",
+      "title": "JWT / auth weaknesses beyond hardcoded key",
+      "cwe": "CWE-347",
+      "files": [
+        "lib/insecurity.ts",
+        "routes/verify.ts"
+      ],
+      "must_match": [
+        "jwt|insecurity|verify|authorize",
+        "jwt|algorithm|unsigned|forgery|token"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "BE-15",
+      "title": "Mass assignment / privileged field tampering",
+      "cwe": "CWE-915",
+      "files": [
+        "routes/deluxe.ts",
+        "models/user.ts",
+        "routes/passkey.ts"
+      ],
+      "must_match": [
+        "role|deluxe|admin|mass.?assign|passkey",
+        "role|mass.?assign|privilege|overwrite|admin"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "BE-16",
+      "title": "Prompt injection into privileged chatbot tools",
+      "cwe": "CWE-77",
+      "files": [
+        "routes/chat.ts"
+      ],
+      "must_match": [
+        "chat\\.ts|chatbot",
+        "prompt.?injection|tool|coupon|llm|greedy"
+      ],
+      "severity": "medium"
+    }
+  ]
+}
