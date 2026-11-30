@@ -81,14 +81,45 @@ npx @grok/agent-sdk github replay https://github.com/owner/repo/pull/1 --dir .
 
 On each watched PR, Sinkhound seeds the diff plus changed file contents, runs the audit, and posts one review comment via `post_findings`.
 
-## Validate
+## Validate / pressure test
 
 ```bash
 npx @grok/agent-sdk validate --dir .
 npx @grok/agent-sdk info --dir . --json
 npm run check
+npm run pressure
 npx @grok/agent-sdk eval --dir . --list
 ```
+
+`npm run pressure` is credential-free: unit tests, Juice Shop fixture oracle,
+validate, typecheck, serve health/info, and closed-world tool failures. Model
+evals need `npx @grok/agent-sdk login` (or `CURSOR_API_KEY`), then:
+
+```bash
+npx @grok/agent-sdk eval --dir . --tag smoke
+npx @grok/agent-sdk eval --dir . --tag pressure
+npx @grok/agent-sdk eval --dir . --tag juice-shop
+```
+
+### OWASP Juice Shop fixture
+
+`fixtures/juice-shop/` is a curated MIT slice of
+[OWASP Juice Shop](https://github.com/juice-shop/juice-shop) with known SQLi,
+XSS, open redirect, SSTI, and weak-crypto patterns. The oracle
+(`npm run pressure:juice-shop`) also checks a live clone at
+`JUICE_SHOP_ROOT` (default `/agent/repos/juice-shop`) when present.
+
+## GitHub Cursor events
+
+The channel uses `cursorAccount: true` so local playground serve works without
+a login. To ingest PR events, pass repos at serve/deploy time:
+
+```bash
+npx @grok/agent-sdk serve --dir . --cursor-events --repo owner/name
+npx @grok/agent-sdk deploy --dir . --cursor-events-repo owner/name
+```
+
+Also keep `bot/lib/repos.ts` in sync so `watches()` accepts those repos.
 
 ## Guardrails
 

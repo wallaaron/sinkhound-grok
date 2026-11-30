@@ -6,7 +6,10 @@
   "scripts": {
     "check": "tsc --noEmit",
     "dev": "agent-sdk dev",
-    "validate": "agent-sdk validate --dir ."
+    "validate": "agent-sdk validate --dir .",
+    "pressure": "node scripts/pressure-test.mjs",
+    "pressure:juice-shop": "node scripts/juice-shop-oracle.mjs",
+    "test:unit": "tsx scripts/unit-lib.mts"
   },
   "dependencies": {
     "@grok/agent-sdk": "^0.7.4",
@@ -14,6 +17,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
+    "tsx": "^4.23.15",
     "typescript": "6.0.3"
   }
 }

@@ -1,0 +1,12 @@
+{
+  "name": "juice-shop",
+  "version": "20.5.0",
+  "description": "OWASP Juice Shop fixture slice for Sinkhound pressure tests",
+  "private": true,
+  "dependencies": {
+    "express": "^4.22.1",
+    "sequelize": "^6.37.3",
+    "jsonwebtoken": "0.4.0",
+    "express-jwt": "0.1.3"
+  }
+}

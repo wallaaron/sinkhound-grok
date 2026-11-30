@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { parseGitHubPrContinuationKey } from "@grok/agent-sdk/channels/github";
 import { defineTool } from "@grok/agent-sdk/tools";
 import { z } from "zod";
+import { reviewBody } from "../lib/review-body.js";
 
 const SHA = /^[0-9a-f]{40}$/i;
 
@@ -29,8 +30,6 @@ const finding = z.object({
     .max(600)
     .describe("Compact source→sink hops as file:line → file:line."),
 });
-
-type Finding = z.infer<typeof finding>;
 
 export default defineTool({
   description:
@@ -78,38 +77,3 @@ export default defineTool({
     };
   },
 });
-
-function flatten(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
-}
-
-function reviewBody(findings: Finding[], summary?: string): string {
-  const verdict = findings.length === 0 ? "CLEAN" : "FINDINGS";
-  const lines = [
-    "## Sinkhound security audit",
-    "",
-    `**Verdict:** ${verdict}`,
-    `**Findings:** ${findings.length}`,
-  ];
-  if (summary) {
-    lines.push("", flatten(summary));
-  }
-  for (const item of findings) {
-    lines.push(
-      "",
-      `### ${flatten(item.id)}: ${flatten(item.title)}`,
-      `- **Severity:** ${item.severity} · **Confidence:** ${item.confidence} · **${flatten(item.cwe)}**`,
-      `- **Location:** \`${flatten(item.file)}:${item.line}\``,
-      `- **Trace:** ${flatten(item.trace)}`,
-      `- ${flatten(item.detail)}`,
-    );
-  }
-  if (findings.length === 0) {
-    lines.push("", "No confirmed or likely exploitable issues in the audited surface.");
-  }
-  lines.push(
-    "",
-    "_Read-only static analysis. Not a substitute for a penetration test._",
-  );
-  return lines.join("\n");
-}

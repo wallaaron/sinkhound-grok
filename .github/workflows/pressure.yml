@@ -1,0 +1,22 @@
+name: pressure
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pressure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Pressure suite (credential-free)
+        run: npm run pressure
+      - name: Eval list
+        run: npx --yes "@grok/agent-sdk@0.7.4" eval --dir . --list

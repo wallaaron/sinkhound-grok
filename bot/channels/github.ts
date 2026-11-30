@@ -9,8 +9,17 @@ const MAX_DIFF_CHARS = 150_000;
 const MAX_FILE_CHARS = 80_000;
 const MAX_SEEDED_FILES = 40;
 
+/**
+ * `cursorAccount: true` (not `{ repos }`) keeps local `agent-sdk serve` /
+ * playground usable without a Cursor login. PR event ingestion still needs:
+ *
+ *   agent-sdk serve --dir . --cursor-events --repo owner/name
+ *   agent-sdk deploy --dir . --cursor-events-repo owner/name
+ *
+ * `REPOS` / `watches()` still filter which inbound PRs start a turn.
+ */
 export default githubChannel({
-  cursorAccount: { repos: [...REPOS], permissions: "pr-write" },
+  cursorAccount: true,
   deliverReplies: false,
   onComment: () => null,
   onPullRequest: (ctx, pr) => {
@@ -59,6 +68,7 @@ export default githubChannel({
               author: meta.data.user?.login ?? null,
               base: meta.data.base.ref,
               head: meta.data.head.ref,
+              watchedRepos: REPOS,
               files: files.data.map((f) => ({
                 filename: f.filename,
                 status: f.status,
